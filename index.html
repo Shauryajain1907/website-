@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy Anniversary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="fx"></canvas>
+<div id="ui">
+  <header id="title">
+    <div class="kicker" id="kicker"></div>
+    <h1 id="herName"></h1>
+    <div id="counter" aria-live="off"></div>
+    <div id="total"></div>
+    <div id="hint">move your cursor — or drag your finger — and the lilies follow</div>
+  </header>
+  <nav id="dock" aria-label="Anniversary">
+    <button data-act="gallery"><i>❀</i>Your gifts</button>
+    <button data-act="wish"><i>✦</i>Make a Wish</button>
+    <button data-act="ask"><i>❖</i>A Question</button>
+    <button data-act="music" id="musicBtn"><i>♪</i><span>Music</span></button>
+  </nav>
+</div>
+<div id="modal" role="presentation"><div class="card" role="dialog" aria-modal="true"><button class="close" aria-label="Close">×</button><div id="cardBody"></div></div></div>
+<script src="js/config.js"></script>
+<script src="js/lily.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
