@@ -97,3 +97,17 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .ctl button:hover{border-color:var(--rose);background:rgba(210,18,63,.35)}
 .ctl .big{width:58px;height:58px;padding:0;font-size:22px;background:linear-gradient(135deg,rgba(210,18,63,.85),rgba(150,10,60,.85));border-color:var(--rose)}
 #mnote{text-align:center;color:var(--gold);font-style:italic;min-height:1.4em;margin-top:10px}
+
+/* fireworks */
+#fwBtn{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(16px,3vh);width:44px;height:44px;padding:0;border-radius:50%;pointer-events:auto;cursor:pointer;font-size:20px;line-height:1;color:#fff;border:1px solid rgba(244,169,189,.55);background:rgba(18,3,8,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;animation:fadein 2s 1.6s ease forwards;transition:transform .25s,box-shadow .25s,border-color .25s}
+#fwBtn:hover,#fwBtn:focus-visible{transform:translateY(-3px) scale(1.06);border-color:var(--gold);box-shadow:0 8px 24px rgba(243,213,138,.35);outline:none}
+@keyframes fadein{to{opacity:1}}
+#fx.show{z-index:15}
+#fwBanner{position:fixed;inset:0;z-index:16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:0 20px;pointer-events:none;opacity:0;transition:opacity 1.6s;font-family:var(--serif)}
+#fwBanner.on{opacity:1}
+#fwBanner .t{font:400 clamp(44px,9vw,110px)/1.05 var(--script);color:#fff;text-shadow:0 0 30px rgba(243,213,138,.7),0 0 70px rgba(210,18,63,.6),0 4px 24px #000}
+#fwBanner .m{font:italic 500 clamp(18px,2.6vw,28px) var(--serif);color:#ffe9ee;text-shadow:0 2px 18px #000}
+@media (max-width:560px){#dock{padding:0 58px}}
+
+#fwBtn svg{position:absolute;left:50%;top:50%;margin:0;transform:translate(-50%,-50%);transition:transform .5s}
+#fwBtn:hover svg{transform:translate(-50%,-50%) rotate(45deg) scale(1.12)}
