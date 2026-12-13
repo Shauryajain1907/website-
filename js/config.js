@@ -33,5 +33,14 @@ const LOVE = {
     { title: 'The first song you chose for my story', src: 'music/puchde.mp3' },
     { title: 'The first song i chose for your story (sunset)', src: 'music/birds.mp3' }
     
-  ]   // optional: path to your own song, e.g. 'song.mp3'. Empty = soft generated melody.
+  ],
+
+    fireworks: {
+    auto: true,                 // go off by themselves at the time below
+    time: '00:00',              // 24-hour HH:MM, read from the device's clock
+    date: '',                   // '' = every night at that time, or '2026-12-14' = only that night
+    sound: true,
+    title: 'Happy Anniversary',
+    message: " "
+  }   // optional: path to your own song, e.g. 'song.mp3'. Empty = soft generated melody.
 };
