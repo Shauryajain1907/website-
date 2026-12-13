@@ -242,6 +242,89 @@ function musicPanel() {
   refreshMusicUI(); refreshTime();
 }
 
+/* ============================ midnight fireworks =================== */
+const FWC = Object.assign({ auto: true, time: '00:00', date: '', sound: true,
+  title: 'Happy Anniversary', message: " " }, LOVE.fireworks || {});
+let showing = false, fwCtx = null;
+const FWCOL = [['#ffd9e2', '#ff8fa8', '#f06b8c'], ['#fff3c4', '#f3d58a', '#ffffff'], ['#ffb3c6', '#d2123f', '#ffd9e2'], ['#ffffff', '#f3d58a', '#ffb3c6']];
+
+function unlockAudio() {                     // browsers only allow sound after she has touched the page once
+  if (!FWC.sound) return;
+  try { fwCtx = fwCtx || new (window.AudioContext || window.webkitAudioContext)(); fwCtx.resume(); } catch (e) {}
+}
+addEventListener('pointerdown', unlockAudio, { once: true });
+function boom(vol) {                         // soft low "thump" for each burst
+  if (!FWC.sound || !fwCtx || fwCtx.state !== 'running') return;
+  try {
+    const len = fwCtx.sampleRate * .5, buf = fwCtx.createBuffer(1, len, fwCtx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    const src = fwCtx.createBufferSource(), lp = fwCtx.createBiquadFilter(), gn = fwCtx.createGain();
+    src.buffer = buf; lp.type = 'lowpass'; lp.frequency.value = 420; gn.gain.value = vol || .3;
+    src.connect(lp); lp.connect(gn); gn.connect(fwCtx.destination); src.start();
+  } catch (e) {}
+}
+
+function burstAt(x, y, kind, cols) {
+  const sc = Math.max(.6, Math.min(1.3, Math.min(FW, FH) / 700));
+  const mk = (vx, vy, o) => spark(x, y, Object.assign({ vx: vx * sc, vy: vy * sc, c: pick(cols), s: rr(1.6, 3.2), max: rr(70, 120), g: .02 }, o));
+  if (kind === 'heart' || kind === 'bigheart') {
+    const k = kind === 'bigheart' ? .36 : .21;
+    for (let i = 0; i < 100; i++) {
+      const t = i / 100 * 6.2832;
+      mk(16 * Math.pow(Math.sin(t), 3) * k, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * k, { g: .012, max: rr(95, 130), c: cols[0] });
+    }
+  } else if (kind === 'ring') {
+    for (let i = 0; i < 64; i++) { const a = i / 64 * 6.2832; mk(Math.cos(a) * 3.6, Math.sin(a) * 3.6, { g: .015 }); }
+  } else if (kind === 'willow') {
+    for (let i = 0; i < 80; i++) { const a = rr(0, 6.2832), v = rr(1, 3.4); mk(Math.cos(a) * v, Math.sin(a) * v, { g: .045, max: rr(110, 170), c: cols[1] }); }
+  } else {                                   // peony
+    for (let i = 0; i < 100; i++) { const a = rr(0, 6.2832), v = rr(.8, 4.8); mk(Math.cos(a) * v, Math.sin(a) * v, {}); }
+  }
+  boom(kind === 'bigheart' ? .5 : .3);
+}
+function rocket(x, y, kind, cols) {
+  const x0 = x + rr(-60, 60), y0 = FH + 10, dur = rr(750, 1050), t0 = performance.now();
+  (function up(now) {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 2.2);
+    spark(x0 + (x - x0) * e, y0 + (y - y0) * e, { vx: rr(-.3, .3), vy: rr(.3, 1.2), s: rr(1, 2), c: '#ffe9b0', max: rr(14, 26), g: .02 });
+    if (p < 1) requestAnimationFrame(up); else burstAt(x, y, kind, cols);
+  })(t0);
+}
+
+const fwBanner = document.createElement('div'); fwBanner.id = 'fwBanner';
+fwBanner.innerHTML = '<div class="t"></div><div class="m"></div>'; document.body.appendChild(fwBanner);
+
+function grandShow() {
+  if (showing) return; showing = true; unlockAudio();
+  closeModal(); if (typeof lbClose === 'function') lbClose();           // clear anything covering the sky
+  fc.classList.add('show');
+  fwBanner.querySelector('.t').textContent = FWC.title; fwBanner.querySelector('.m').textContent = FWC.message; fwBanner.classList.add('on');
+  fxs.kick(2.4); fxs.spinV += 1.4; fxs.hairT = 1.6;
+  const at = (ms, fn) => setTimeout(fn, ms), kinds = ['peony', 'heart', 'ring', 'willow', 'peony', 'heart', 'ring'];
+  for (let i = 0; i < 24; i++) at(500 + i * 480 + rr(0, 220), () => rocket(rr(FW * .12, FW * .88), rr(FH * .14, FH * .52), kinds[i % kinds.length], pick(FWCOL)));
+  at(13200, () => {                                                      // finale
+    for (let i = 0; i < 9; i++) at(i * 120, () => rocket(FW * (.1 + i * .1), rr(FH * .15, FH * .45), pick(['peony', 'willow', 'ring']), pick(FWCOL)));
+    rocket(FW / 2, FH * .34, 'bigheart', FWCOL[0]); petalBurst(FW / 2, FH * .4, 60);
+  });
+  at(17500, () => fwBanner.classList.remove('on'));
+  at(19000, () => { fc.classList.remove('show'); showing = false; fxs.hairT = 1; });
+}
+$('#fwBtn').addEventListener('click', () => {
+  if (!showing) grandShow();
+  else rocket(rr(FW * .15, FW * .85), rr(FH * .15, FH * .5), pick(['peony', 'heart', 'ring', 'willow']), pick(FWCOL));   // press again for extra bursts
+});
+
+let lastDay = '';
+function checkMidnight() {
+  if (!FWC.auto) return;
+  const n = new Date(), hm = FWC.time.split(':').map(Number);
+  if (n.getHours() !== hm[0] || n.getMinutes() !== hm[1]) return;
+  const day = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+  if ((FWC.date && FWC.date !== day) || lastDay === day) return;
+  lastDay = day; grandShow();
+}
+setInterval(checkMidnight, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkMidnight(); });
 /* ============================== wiring ============================= */
 const ACT = { gallery, wish, ask, music: musicPanel };
 document.querySelectorAll('#dock button').forEach(b => b.addEventListener('click', () => { $('#hint').style.display = 'none'; ACT[b.dataset.act](); }));
